@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S.A.V.E.S — Smart Autonomous Vehicle Ecosystem & Safety</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --blue: #00d4ff;
+    --cyan: #00fff7;
+    --blue-dark: #0066cc;
+    --glow: #00d4ff;
+    --bg: #050810;
+    --bg2: #070d1a;
+    --white: #ffffff;
+    --gray: #8892a4;
+    --card-bg: rgba(0, 15, 35, 0.7);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #050810; }
+  ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 3px; }
+
+  /* ── CANVAS BACKGROUND ── */
+  #canvas-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 0 4%;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(5, 8, 16, 0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(0, 212, 255, 0.15);
+  }
+
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 0 12px rgba(0,212,255,0.6));
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray);
+    text-decoration: none;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--blue);
+    transition: width 0.3s;
+    box-shadow: 0 0 6px var(--blue);
+  }
+
+  .nav-links a:hover { color: var(--blue); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    z-index: 1;
+    padding-top: 72px;
+  }
+
+  .hero-bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridPulse 4s ease-in-out infinite;
+  }
+
+  @keyframes gridPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    max-width: 900px;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--blue);
+    border: 1px solid rgba(0,212,255,0.4);
+    padding: 6px 20px;
+    border-radius: 2px;
+    margin-bottom: 2rem;
+    background: rgba(0,212,255,0.05);
+    animation: fadeInDown 1s ease forwards;
+  }
+
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: 2px;
+    margin-bottom: 1.5rem;
+    animation: fadeInUp 1s ease 0.2s both;
+  }
+
+  .hero-title span {
+    background: linear-gradient(135deg, var(--white) 0%, var(--blue) 50%, var(--cyan) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 30px rgba(0,212,255,0.4));
+  }
+
+  .hero-subtitle {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    font-weight: 400;
+    color: var(--gray);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+    animation: fadeInUp 1s ease 0.4s both;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 1.2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeInUp 1s ease 0.6s both;
+  }
+
+  .btn-primary {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 14px 36px;
+    background: linear-gradient(135deg, #0044ff, #00d4ff);
+    border: none;
+    color: white;
+    cursor: pointer;
+    clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    transition: all 0.3s;
+    box-shadow: 0 0 25px rgba(0,100,255,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 40px rgba(0,212,255,0.6), inset 0 1px 0 rgba(255,255,255,0.3);
+  }
+
+  .btn-secondary {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 13px 36px;
+    background: transparent;
+    border: 1px solid rgba(0,212,255,0.5);
+    color: var(--blue);
+    cursor: pointer;
+    clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(0,212,255,0.1);
+    border-color: var(--blue);
+    box-shadow: 0 0 25px rgba(0,212,255,0.3);
+    transform: translateY(-2px);
+  }
+
+  /* ── VEHICLE SCENE ── */
+  .vehicle-scene {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    margin: 4rem auto 0;
+    z-index: 10;
+    animation: fadeInUp 1.2s ease 0.8s both;
+  }
+
+  .vehicle-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Car SVG */
+  .car-svg {
+    width: 100%;
+    max-width: 700px;
+    filter: drop-shadow(0 0 40px rgba(0,212,255,0.3)) drop-shadow(0 20px 60px rgba(0,0,0,0.8));
+    animation: carFloat 4s ease-in-out infinite;
+  }
+
+  @keyframes carFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  /* LiDAR ring */
+  .lidar-ring {
+    position: absolute;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 60px;
+  }
+
+  .lidar-ring::before, .lidar-ring::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid var(--blue);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: lidarSpin 2s linear infinite;
+    box-shadow: 0 0 10px var(--blue), inset 0 0 10px rgba(0,212,255,0.2);
+  }
+
+  .lidar-ring::before { width: 40px; height: 40px; animation-direction: reverse; }
+  .lidar-ring::after { width: 70px; height: 70px; border-color: var(--cyan); opacity: 0.6; }
+
+  @keyframes lidarSpin {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  /* Sensor waves */
+  .sensor-waves {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .wave {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(0,212,255,0.4);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: waveExpand 3s ease-out infinite;
+  }
+
+  .wave:nth-child(1) { width: 400px; height: 200px; animation-delay: 0s; }
+  .wave:nth-child(2) { width: 600px; height: 280px; animation-delay: 0.8s; }
+  .wave:nth-child(3) { width: 800px; height: 360px; animation-delay: 1.6s; }
+
+  @keyframes waveExpand {
+    0% { opacity: 0.8; transform: translate(-50%, -50%) scale(0.8); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.2); }
+  }
+
+  /* Floating HUD panels */
+  .hud-panel {
+    position: absolute;
+    background: rgba(0, 15, 40, 0.85);
+    border: 1px solid rgba(0,212,255,0.35);
+    backdrop-filter: blur(10px);
+    padding: 10px 14px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    color: var(--blue);
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    animation: hudFloat 3s ease-in-out infinite;
+    box-shadow: 0 0 15px rgba(0,212,255,0.15);
+  }
+
+  .hud-panel .val {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--cyan);
+    display: block;
+  }
+
+  .hud-panel-1 { top: 15%; left: 2%; animation-delay: 0s; }
+  .hud-panel-2 { top: 15%; right: 2%; animation-delay: 0.5s; }
+  .hud-panel-3 { bottom: 25%; left: 2%; animation-delay: 1s; }
+  .hud-panel-4 { bottom: 25%; right: 2%; animation-delay: 1.5s; }
+
+  @keyframes hudFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .hud-line {
+    position: absolute;
+    background: linear-gradient(90deg, transparent, var(--blue), transparent);
+    height: 1px;
+    width: 80px;
+    opacity: 0.4;
+  }
+
+  /* Ground glow */
+  .ground-glow {
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 500px;
+    height: 30px;
+    background: radial-gradient(ellipse, rgba(0,212,255,0.3) 0%, transparent 70%);
+    filter: blur(10px);
+  }
+
+  /* ── SECTION BASE ── */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 100px 6%;
+  }
+
+  .section-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 1.2rem;
+    line-height: 1.2;
+  }
+
+  .section-title span {
+    background: linear-gradient(135deg, var(--white), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .section-divider {
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    margin-bottom: 3rem;
+    box-shadow: 0 0 10px var(--blue);
+  }
+
+  /* ── FEATURES ── */
+  #features { background: var(--bg2); }
+
+  .features-intro {
+    max-width: 700px;
+    margin-bottom: 4rem;
+  }
+
+  .features-intro p {
+    color: var(--gray);
+    font-size: 1rem;
+    line-height: 1.8;
+    letter-spacing: 0.5px;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .feature-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(0,212,255,0.12);
+    padding: 2rem;
+    position: relative;
+    transition: all 0.4s;
+    overflow: hidden;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,212,255,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .feature-card::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 20px; height: 20px;
+    border-top: 1px solid rgba(0,212,255,0.4);
+    border-right: 1px solid rgba(0,212,255,0.4);
+  }
+
+  .feature-card:hover {
+    border-color: rgba(0,212,255,0.4);
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 30px rgba(0,212,255,0.1);
+  }
+
+  .feature-card:hover::before { opacity: 1; }
+
+  .feature-icon {
+    width: 52px;
+    height: 52px;
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.25);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.2rem;
+    font-size: 1.5rem;
+    position: relative;
+  }
+
+  .feature-icon::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, rgba(0,212,255,0.3), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .feature-card:hover .feature-icon::after { opacity: 1; }
+
+  .feature-card h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 0.6rem;
+  }
+
+  .feature-card p {
+    font-size: 0.82rem;
+    color: var(--gray);
+    line-height: 1.7;
+  }
+
+  .feature-tag {
+    display: inline-block;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--blue);
+    border: 1px solid rgba(0,212,255,0.25);
+    padding: 2px 8px;
+    margin-top: 1rem;
+  }
+
+  /* ── TECH ARCHITECTURE ── */
+  #technology { background: var(--bg); }
+
+  .arch-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .arch-diagram {
+    position: relative;
+  }
+
+  .arch-layer {
+    background: rgba(0, 15, 40, 0.8);
+    border: 1px solid rgba(0,212,255,0.2);
+    padding: 1.2rem 2rem;
+    margin-bottom: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.3s;
+    cursor: default;
+  }
+
+  .arch-layer:hover {
+    border-color: rgba(0,212,255,0.5);
+    background: rgba(0,212,255,0.06);
+    transform: translateX(8px);
+    box-shadow: 0 0 20px rgba(0,212,255,0.1);
+  }
+
+  .arch-layer-icon {
+    font-size: 1.4rem;
+    min-width: 40px;
+    text-align: center;
+  }
+
+  .arch-layer-info h4 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+
+  .arch-layer-info p {
+    font-size: 0.75rem;
+    color: var(--gray);
+    letter-spacing: 1px;
+  }
+
+  .arch-connector {
+    width: 2px;
+    height: 30px;
+    background: linear-gradient(180deg, var(--blue), var(--cyan));
+    margin: 0 auto;
+    position: relative;
+    box-shadow: 0 0 8px var(--blue);
+  }
+
+  .arch-connector::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 8px; height: 8px;
+    background: var(--cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--cyan);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+    50% { opacity: 0.4; transform: translateX(-50%) scale(0.6); }
+  }
+
+  .tech-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .tech-stack h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    letter-spacing: 3px;
+    color: var(--blue);
+    margin-bottom: 0.5rem;
+  }
+
+  .tech-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .tech-pill {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    background: rgba(0,212,255,0.06);
+    border: 1px solid rgba(0,212,255,0.2);
+    color: var(--gray);
+    transition: all 0.3s;
+  }
+
+  .tech-pill:hover {
+    background: rgba(0,212,255,0.12);
+    border-color: var(--blue);
+    color: var(--blue);
+    box-shadow: 0 0 10px rgba(0,212,255,0.2);
+    transform: translateY(-2px);
+  }
+
+  /* ── DASHBOARD SECTION ── */
+  #dashboard { background: var(--bg2); }
+
+  .dashboard-mockup {
+    background: rgba(0, 8, 20, 0.9);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(0,212,255,0.1), 0 40px 80px rgba(0,0,0,0.5);
+    margin-top: 3rem;
+  }
+
+  .dashboard-topbar {
+    background: rgba(0,212,255,0.05);
+    border-bottom: 1px solid rgba(0,212,255,0.15);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dash-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  .dash-dot.red { background: #ff4d4d; box-shadow: 0 0 6px #ff4d4d; }
+  .dash-dot.yellow { background: #ffd700; box-shadow: 0 0 6px #ffd700; }
+  .dash-dot.green { background: #00ff88; box-shadow: 0 0 6px #00ff88; }
+
+  .dash-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    color: var(--gray);
+    text-transform: uppercase;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .dashboard-body {
+    display: grid;
+    grid-template-columns: 200px 1fr 220px;
+    min-height: 400px;
+  }
+
+  .dash-sidebar {
+    background: rgba(0,212,255,0.02);
+    border-right: 1px solid rgba(0,212,255,0.1);
+    padding: 1.5rem 0;
+  }
+
+  .dash-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 1.5rem;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray);
+    cursor: default;
+    transition: all 0.3s;
+  }
+
+  .dash-nav-item:hover, .dash-nav-item.active {
+    color: var(--blue);
+    background: rgba(0,212,255,0.06);
+    border-left: 2px solid var(--blue);
+  }
+
+  .dash-main {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .dash-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .dash-stat {
+    background: rgba(0,212,255,0.04);
+    border: 1px solid rgba(0,212,255,0.12);
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .dash-stat .num {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--blue);
+    display: block;
+    text-shadow: 0 0 15px rgba(0,212,255,0.5);
+  }
+
+  .dash-stat .lbl {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+
+  .dash-map {
+    background: rgba(0,212,255,0.03);
+    border: 1px solid rgba(0,212,255,0.12);
+    flex: 1;
+    min-height: 180px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dash-map-label {
+    position: absolute;
+    top: 10px; left: 10px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: var(--blue);
+    text-transform: uppercase;
+  }
+
+  .map-dot {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 10px var(--blue);
+    animation: mapPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes mapPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.6; }
+  }
+
+  .map-grid-line {
+    position: absolute;
+    background: rgba(0,212,255,0.08);
+  }
+
+  .dash-right {
+    border-left: 1px solid rgba(0,212,255,0.1);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .alert-item {
+    background: rgba(0,212,255,0.04);
+    border: 1px solid rgba(0,212,255,0.1);
+    border-left: 3px solid;
+    padding: 8px 10px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .alert-item.blue { border-left-color: var(--blue); color: var(--blue); }
+  .alert-item.green { border-left-color: #00ff88; color: #00ff88; }
+  .alert-item.orange { border-left-color: #ff8c00; color: #ff8c00; }
+  .alert-item.red { border-left-color: #ff4d4d; color: #ff4d4d; }
+
+  .alert-time {
+    display: block;
+    font-size: 0.6rem;
+    opacity: 0.6;
+    margin-top: 2px;
+  }
+
+  /* ── MOBILE APP ── */
+  #mobile-app { background: var(--bg); }
+
+  .mobile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .mobile-features {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .mobile-feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: rgba(0,15,35,0.5);
+    border: 1px solid rgba(0,212,255,0.1);
+    transition: all 0.3s;
+    cursor: default;
+  }
+
+  .mobile-feature-item:hover {
+    border-color: rgba(0,212,255,0.35);
+    transform: translateX(8px);
+    background: rgba(0,212,255,0.05);
+  }
+
+  .mobile-feature-item .icon {
+    font-size: 1.3rem;
+    min-width: 36px;
+  }
+
+  .mobile-feature-item h4 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+
+  .mobile-feature-item p {
+    font-size: 0.78rem;
+    color: var(--gray);
+    line-height: 1.6;
+  }
+
+  /* Phone mockup */
+  .phone-mockup {
+    display: flex;
+    justify-content: center;
+    perspective: 1000px;
+  }
+
+  .phone {
+    width: 200px;
+    background: #0a0e1a;
+    border-radius: 30px;
+    border: 2px solid rgba(0,212,255,0.3);
+    box-shadow:
+      0 0 40px rgba(0,212,255,0.2),
+      0 40px 80px rgba(0,0,0,0.6),
+      inset 0 0 20px rgba(0,212,255,0.03);
+    overflow: hidden;
+    animation: phoneFloat 4s ease-in-out infinite;
+    transform: rotateY(-8deg) rotateX(4deg);
+  }
+
+  @keyframes phoneFloat {
+    0%, 100% { transform: rotateY(-8deg) rotateX(4deg) translateY(0); }
+    50% { transform: rotateY(-8deg) rotateX(4deg) translateY(-15px); }
+  }
+
+  .phone-notch {
+    width: 80px;
+    height: 20px;
+    background: #050810;
+    border-radius: 0 0 12px 12px;
+    margin: 0 auto;
+  }
+
+  .phone-screen {
+    padding: 10px;
+    min-height: 360px;
+    background: linear-gradient(180deg, #050d1f, #020810);
+  }
+
+  .phone-header {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 2px;
+    color: var(--blue);
+    text-align: center;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(0,212,255,0.15);
+  }
+
+  .phone-stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+
+  .phone-stat {
+    background: rgba(0,212,255,0.06);
+    border: 1px solid rgba(0,212,255,0.15);
+    padding: 6px;
+    text-align: center;
+    border-radius: 4px;
+  }
+
+  .phone-stat .pval {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    color: var(--cyan);
+    display: block;
+  }
+
+  .phone-stat .plbl {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.45rem;
+    letter-spacing: 1px;
+    color: var(--gray);
+    text-transform: uppercase;
+  }
+
+  .phone-map-mini {
+    background: rgba(0,212,255,0.04);
+    border: 1px solid rgba(0,212,255,0.15);
+    height: 80px;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .phone-map-dot {
+    position: absolute;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 8px var(--blue);
+    top: 40%; left: 45%;
+    animation: mapPulse 2s ease-in-out infinite;
+  }
+
+  .phone-btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+
+  .phone-btn {
+    background: linear-gradient(135deg, rgba(0,100,255,0.3), rgba(0,212,255,0.15));
+    border: 1px solid rgba(0,212,255,0.25);
+    padding: 5px;
+    text-align: center;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.45rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--blue);
+    border-radius: 3px;
+  }
+
+  /* ── STATS BANNER ── */
+  .stats-banner {
+    background: rgba(0,212,255,0.03);
+    border-top: 1px solid rgba(0,212,255,0.1);
+    border-bottom: 1px solid rgba(0,212,255,0.1);
+    padding: 3rem 6%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .stat-item .big {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.5rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--white), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: block;
+    filter: drop-shadow(0 0 15px rgba(0,212,255,0.3));
+  }
+
+  .stat-item .label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-top: 0.3rem;
+    display: block;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    background: #03060e;
+    border-top: 1px solid rgba(0,212,255,0.15);
+    padding: 4rem 6% 2rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 3rem;
+  }
+
+  .footer-brand .logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.8rem;
+    font-weight: 900;
+    letter-spacing: 6px;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: block;
+    margin-bottom: 0.5rem;
+    filter: drop-shadow(0 0 15px rgba(0,212,255,0.5));
+  }
+
+  .footer-brand .tagline {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 1.5rem;
+  }
+
+  .footer-brand p {
+    font-size: 0.82rem;
+    color: #4a5568;
+    line-height: 1.8;
+    max-width: 320px;
+  }
+
+  .footer-col h4 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 1rem;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .footer-col ul a {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.82rem;
+    letter-spacing: 1px;
+    color: #4a5568;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+
+  .footer-col ul a:hover { color: var(--blue); }
+
+  .contact-line {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 1.5px;
+    color: var(--gray);
+    margin-top: 1rem;
+  }
+
+  .contact-line span.icon { font-size: 1rem; }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(0,212,255,0.08);
+    padding-top: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-bottom p {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #2d3748;
+  }
+
+  .footer-bottom p span { color: var(--blue); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── CYBER BORDER ACCENT ── */
+  .cyber-border {
+    position: relative;
+  }
+
+  .cyber-border::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 30px; height: 30px;
+    border-top: 2px solid var(--blue);
+    border-left: 2px solid var(--blue);
+    box-shadow: 0 0 8px var(--blue);
+  }
+
+  .cyber-border::after {
+    content: '';
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 30px; height: 30px;
+    border-bottom: 2px solid var(--blue);
+    border-right: 2px solid var(--blue);
+    box-shadow: 0 0 8px var(--blue);
+  }
+
+  /* ── SCROLLING TICKER ── */
+  .ticker-wrap {
+    background: rgba(0,212,255,0.04);
+    border-top: 1px solid rgba(0,212,255,0.12);
+    border-bottom: 1px solid rgba(0,212,255,0.12);
+    overflow: hidden;
+    padding: 10px 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .ticker {
+    display: flex;
+    white-space: nowrap;
+    animation: ticker 30s linear infinite;
+  }
+
+  .ticker-item {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-right: 3rem;
+    opacity: 0.7;
+  }
+
+  .ticker-sep {
+    color: var(--cyan);
+    margin-right: 3rem;
+    opacity: 0.4;
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* Carbon fiber texture overlay */
+  .carbon-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      45deg,
+      rgba(255,255,255,0.015) 0px,
+      rgba(255,255,255,0.015) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .arch-container { grid-template-columns: 1fr; }
+    .mobile-grid { grid-template-columns: 1fr; }
+    .dashboard-body { grid-template-columns: 1fr; }
+    .dash-sidebar, .dash-right { display: none; }
+    .stats-banner { grid-template-columns: repeat(2, 1fr); }
+    .footer-grid { grid-template-columns: 1fr; }
+    .hud-panel { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Animated canvas background -->
+<canvas id="canvas-bg"></canvas>
+
+<!-- ── NAVIGATION ── -->
+<nav>
+  <div class="nav-logo">S.A.V.E.S</div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#technology">Technology</a></li>
+    <li><a href="#technology">Architecture</a></li>
+    <li><a href="#mobile-app">Mobile App</a></li>
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ── HERO SECTION ── -->
+<section id="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="carbon-overlay"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">⬡ Next-Gen Autonomous Mobility Platform</div>
+    <h1 class="hero-title">
+      <span>Driving Safety<br>Through Intelligence</span>
+    </h1>
+    <p class="hero-subtitle">Smart Autonomous Vehicle Ecosystem &amp; Safety</p>
+    <div class="hero-buttons">
+      <a href="#technology" class="btn-primary">Explore Technology</a>
+      <a href="#dashboard" class="btn-secondary">▶ Watch Demo</a>
+    </div>
+  </div>
+
+  <!-- Vehicle Scene -->
+  <div class="vehicle-scene">
+    <div class="vehicle-wrapper">
+
+      <!-- Sensor waves -->
+      <div class="sensor-waves">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+      </div>
+
+      <!-- Car SVG (premium side view) -->
+      <svg class="car-svg" viewBox="0 0 800 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Road/ground line -->
+        <ellipse cx="400" cy="295" rx="320" ry="8" fill="rgba(0,212,255,0.08)"/>
+        <line x1="80" y1="295" x2="720" y2="295" stroke="rgba(0,212,255,0.15)" stroke-width="1"/>
+
+        <!-- Body shadow -->
+        <ellipse cx="400" cy="298" rx="280" ry="6" fill="rgba(0,0,0,0.6)"/>
+
+        <!-- Main car body -->
+        <path d="M120 230 L130 180 L200 140 L310 110 L420 105 L530 115 L620 145 L660 180 L670 230 Z"
+              fill="url(#bodyGrad)" stroke="rgba(0,212,255,0.3)" stroke-width="1.5"/>
+
+        <!-- Roof -->
+        <path d="M220 175 L250 130 L330 112 L430 108 L520 118 L570 145 L590 175 Z"
+              fill="url(#roofGrad)" stroke="rgba(0,212,255,0.2)" stroke-width="1"/>
+
+        <!-- Windshield -->
+        <path d="M235 172 L258 132 L330 115 L430 111 L480 115 L505 130 L520 172 Z"
+              fill="rgba(0,212,255,0.12)" stroke="rgba(0,212,255,0.4)" stroke-width="1"/>
+        <!-- Windshield reflection -->
+        <path d="M250 165 L265 135 L310 120 L360 117" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" stroke-linecap="round"/>
+
+        <!-- Rear window -->
+        <path d="M560 148 L585 172 L535 172 Z"
+              fill="rgba(0,150,255,0.15)" stroke="rgba(0,212,255,0.3)" stroke-width="1"/>
+
+        <!-- Side panel lines -->
+        <line x1="150" y1="200" x2="640" y2="200" stroke="rgba(0,212,255,0.15)" stroke-width="1"/>
+        <path d="M155 215 L645 215" stroke="rgba(0,212,255,0.1)" stroke-width="1" stroke-dasharray="4 8"/>
+
+        <!-- Door lines -->
+        <line x1="290" y1="175" x2="290" y2="228" stroke="rgba(0,212,255,0.15)" stroke-width="0.8"/>
+        <line x1="440" y1="172" x2="440" y2="228" stroke="rgba(0,212,255,0.15)" stroke-width="0.8"/>
+        <line x1="540" y1="172" x2="540" y2="228" stroke="rgba(0,212,255,0.15)" stroke-width="0.8"/>
+
+        <!-- Door handles -->
+        <rect x="335" y="188" width="30" height="5" rx="2" fill="rgba(0,212,255,0.4)"/>
+        <rect x="468" y="188" width="30" height="5" rx="2" fill="rgba(0,212,255,0.4)"/>
+
+        <!-- Front wheel arch -->
+        <path d="M150 230 Q175 200 220 195 Q265 190 290 215 Q305 228 305 248 Q280 270 220 270 Q155 270 145 248 Z"
+              fill="url(#wheelArchGrad)" stroke="rgba(0,212,255,0.2)" stroke-width="1"/>
+
+        <!-- Rear wheel arch -->
+        <path d="M480 230 Q505 200 550 195 Q595 190 620 215 Q635 228 635 248 Q610 270 550 270 Q485 270 475 248 Z"
+              fill="url(#wheelArchGrad)" stroke="rgba(0,212,255,0.2)" stroke-width="1"/>
+
+        <!-- Front wheel -->
+        <circle cx="222" cy="262" r="38" fill="url(#wheelGrad)" stroke="rgba(0,212,255,0.3)" stroke-width="2"/>
+        <circle cx="222" cy="262" r="28" fill="#0a0e1a" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <circle cx="222" cy="262" r="12" fill="rgba(0,212,255,0.2)" stroke="rgba(0,212,255,0.6)" stroke-width="1.5"/>
+        <!-- Wheel spokes -->
+        <line x1="222" y1="234" x2="222" y2="250" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <line x1="222" y1="274" x2="222" y2="290" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <line x1="194" y1="262" x2="210" y2="262" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <line x1="234" y1="262" x2="250" y2="262" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <line x1="202" y1="242" x2="212" y2="252" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <line x1="232" y1="272" x2="242" y2="282" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <line x1="202" y1="282" x2="212" y2="272" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <line x1="232" y1="252" x2="242" y2="242" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+
+        <!-- Rear wheel -->
+        <circle cx="552" cy="262" r="38" fill="url(#wheelGrad)" stroke="rgba(0,212,255,0.3)" stroke-width="2"/>
+        <circle cx="552" cy="262" r="28" fill="#0a0e1a" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <circle cx="552" cy="262" r="12" fill="rgba(0,212,255,0.2)" stroke="rgba(0,212,255,0.6)" stroke-width="1.5"/>
+        <line x1="552" y1="234" x2="552" y2="250" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <line x1="552" y1="274" x2="552" y2="290" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <line x1="524" y1="262" x2="540" y2="262" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <line x1="564" y1="262" x2="580" y2="262" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <line x1="532" y1="242" x2="542" y2="252" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <line x1="562" y1="272" x2="572" y2="282" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <line x1="532" y1="282" x2="542" y2="272" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <line x1="562" y1="252" x2="572" y2="242" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+
+        <!-- Headlights -->
+        <ellipse cx="145" cy="205" rx="18" ry="8" fill="rgba(0,212,255,0.8)" filter="url(#glow)"/>
+        <ellipse cx="145" cy="205" rx="8" ry="4" fill="white" opacity="0.9"/>
+        <!-- Headlight beam -->
+        <path d="M127 205 L60 195 L55 215 L127 210" fill="rgba(0,212,255,0.06)"/>
+
+        <!-- Taillights -->
+        <rect x="658" y="195" width="14" height="20" rx="2" fill="rgba(255,50,50,0.7)" filter="url(#redGlow)"/>
+        <rect x="660" y="197" width="6" height="8" rx="1" fill="rgba(255,80,80,0.9)"/>
+
+        <!-- LiDAR unit on roof -->
+        <rect x="370" y="100" width="36" height="16" rx="4" fill="#0a1a2a" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <circle cx="388" cy="105" r="5" fill="rgba(0,212,255,0.3)" stroke="rgba(0,212,255,0.7)" stroke-width="1"/>
+        <!-- LiDAR spinning beam -->
+        <line id="lidar-beam" x1="388" y1="105" x2="388" y2="88" stroke="rgba(0,212,255,0.8)" stroke-width="1.5" stroke-linecap="round">
+          <animateTransform attributeName="transform" type="rotate" from="0 388 105" to="360 388 105" dur="1.5s" repeatCount="indefinite"/>
+        </line>
+
+        <!-- Antenna -->
+        <line x1="430" y1="105" x2="430" y2="88" stroke="rgba(0,212,255,0.4)" stroke-width="1" stroke-dasharray="2 3"/>
+        <circle cx="430" cy="87" r="2" fill="var(--cyan)">
+          <animate attributeName="opacity" values="1;0.2;1" dur="1s" repeatCount="indefinite"/>
+        </circle>
+
+        <!-- S.A.V.E.S badge on door -->
+        <rect x="350" y="202" width="60" height="16" rx="2" fill="rgba(0,212,255,0.06)" stroke="rgba(0,212,255,0.2)" stroke-width="0.5"/>
+        <text x="380" y="214" text-anchor="middle" font-family="monospace" font-size="7" fill="rgba(0,212,255,0.7)" letter-spacing="2">S.A.V.E.S</text>
+
+        <!-- City skyline background -->
+        <g opacity="0.25">
+          <rect x="30" y="150" width="15" height="80" fill="rgba(0,212,255,0.4)"/>
+          <rect x="50" y="130" width="20" height="100" fill="rgba(0,212,255,0.3)"/>
+          <rect x="75" y="160" width="12" height="70" fill="rgba(0,212,255,0.4)"/>
+          <rect x="680" y="145" width="15" height="85" fill="rgba(0,212,255,0.4)"/>
+          <rect x="700" y="125" width="22" height="105" fill="rgba(0,212,255,0.3)"/>
+          <rect x="727" y="155" width="14" height="75" fill="rgba(0,212,255,0.35)"/>
+          <rect x="745" y="135" width="18" height="95" fill="rgba(0,212,255,0.3)"/>
+          <!-- Windows -->
+          <rect x="53" y="135" width="4" height="4" fill="rgba(0,212,255,0.8)"/>
+          <rect x="60" y="135" width="4" height="4" fill="rgba(0,212,255,0.4)"/>
+          <rect x="53" y="145" width="4" height="4" fill="rgba(0,212,255,0.6)"/>
+          <rect x="60" y="145" width="4" height="4" fill="rgba(0,212,255,0.8)"/>
+          <rect x="703" y="130" width="4" height="4" fill="rgba(0,212,255,0.8)"/>
+          <rect x="710" y="130" width="4" height="4" fill="rgba(0,212,255,0.4)"/>
+          <rect x="717" y="130" width="4" height="4" fill="rgba(0,212,255,0.6)"/>
+          <rect x="703" y="140" width="4" height="4" fill="rgba(0,212,255,0.5)"/>
+        </g>
+
+        <!-- Gradients & filters -->
+        <defs>
+          <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0d1829"/>
+            <stop offset="50%" stop-color="#1a2a3d"/>
+            <stop offset="100%" stop-color="#0a1220"/>
+          </linearGradient>
+          <linearGradient id="roofGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1e2e42"/>
+            <stop offset="100%" stop-color="#0d1829"/>
+          </linearGradient>
+          <radialGradient id="wheelGrad" cx="40%" cy="35%">
+            <stop offset="0%" stop-color="#1a2a3d"/>
+            <stop offset="100%" stop-color="#050810"/>
+          </radialGradient>
+          <linearGradient id="wheelArchGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#0d1829"/>
+            <stop offset="100%" stop-color="#050810"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="redGlow">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+      </svg>
+
+      <!-- Ground glow -->
+      <div class="ground-glow"></div>
+
+      <!-- HUD panels -->
+      <div class="hud-panel hud-panel-1">
+        <span>VELOCITY</span>
+        <span class="val">0 KM/H</span>
+        <span>AUTONOMOUS MODE</span>
+      </div>
+      <div class="hud-panel hud-panel-2">
+        <span>LIDAR RANGE</span>
+        <span class="val">200M</span>
+        <span>OBJECTS: 14</span>
+      </div>
+      <div class="hud-panel hud-panel-3">
+        <span>BATTERY</span>
+        <span class="val">97.3%</span>
+        <span>EST: 480 KM</span>
+      </div>
+      <div class="hud-panel hud-panel-4">
+        <span>AI CONFIDENCE</span>
+        <span class="val">99.8%</span>
+        <span>SAFETY: OPTIMAL</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TICKER ── -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span class="ticker-item">Autonomous Driving</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">AI Safety Systems</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">LiDAR Navigation</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">Face Recognition</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">Fleet Management</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">Real-Time Monitoring</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">Smart Mobility</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">Deep Learning</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">Computer Vision</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">MQTT Communication</span><span class="ticker-sep">◆</span>
+    <!-- Duplicate for seamless loop -->
+    <span class="ticker-item">Autonomous Driving</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">AI Safety Systems</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">LiDAR Navigation</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">Face Recognition</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">Fleet Management</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">Real-Time Monitoring</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">Smart Mobility</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">Deep Learning</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">Computer Vision</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">MQTT Communication</span><span class="ticker-sep">◆</span>
+  </div>
+</div>
+
+<!-- ── FEATURES ── -->
+<section id="features">
+  <div class="carbon-overlay"></div>
+  <div class="features-intro reveal">
+    <span class="section-label">⬡ Core Capabilities</span>
+    <h2 class="section-title"><span>Intelligent Systems.<br>Safer Roads.</span></h2>
+    <div class="section-divider"></div>
+    <p>S.A.V.E.S integrates cutting-edge artificial intelligence, sensor fusion, and real-time analytics into a unified ecosystem that redefines the boundaries of autonomous vehicle safety and performance.</p>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-icon">🧠</div>
+      <h3>Artificial Intelligence</h3>
+      <p>Neural networks and deep learning models process thousands of data points per second to make split-millisecond driving decisions.</p>
+      <span class="feature-tag">Core Engine</span>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🚗</div>
+      <h3>Autonomous Driving</h3>
+      <p>SAE Level 4 autonomous operation with full environmental awareness, adaptive routing, and zero driver intervention required.</p>
+      <span class="feature-tag">L4 Autonomy</span>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🔐</div>
+      <h3>Face Recognition Auth</h3>
+      <p>Multi-factor biometric authentication using 3D facial mapping ensures only authorized users can access and operate the vehicle.</p>
+      <span class="feature-tag">Biometric</span>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">😴</div>
+      <h3>Driver Fatigue Detection</h3>
+      <p>Computer vision monitors blink rate, head position, and micro-expressions to detect drowsiness and trigger safety alerts in real-time.</p>
+      <span class="feature-tag">Safety AI</span>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">📡</div>
+      <h3>LiDAR Navigation</h3>
+      <p>360° point cloud scanning at 200-meter range creates a live 3D map of surroundings with centimeter-level precision.</p>
+      <span class="feature-tag">Sensor Fusion</span>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🚦</div>
+      <h3>Traffic Sign Recognition</h3>
+      <p>Deep convolutional networks classify and respond to traffic signs, signals, and road markings across all weather and lighting conditions.</p>
+      <span class="feature-tag">CV Module</span>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">📱</div>
+      <h3>Mobile Vehicle Control</h3>
+      <p>Full remote vehicle management from a React Native app — summon, lock, pre-condition, and monitor your vehicle from anywhere.</p>
+      <span class="feature-tag">IoT Remote</span>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">📊</div>
+      <h3>Real-Time Monitoring</h3>
+      <p>Live telemetry streams covering battery, motor, brakes, tire pressure, and system health displayed on unified dashboards.</p>
+      <span class="feature-tag">Telemetry</span>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🏙️</div>
+      <h3>Smart Fleet Management</h3>
+      <p>Centralized command center to manage vehicle fleets with route optimization, predictive maintenance, and automated dispatching.</p>
+      <span class="feature-tag">Fleet Ops</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS BANNER ── -->
+<div class="stats-banner">
+  <div class="stat-item reveal">
+    <span class="big" data-target="99.8">0</span>
+    <span class="label">AI Accuracy %</span>
+  </div>
+  <div class="stat-item reveal">
+    <span class="big" data-target="200">0</span>
+    <span class="label">LiDAR Range (m)</span>
+  </div>
+  <div class="stat-item reveal">
+    <span class="big" data-target="50">0</span>
+    <span class="label">ms Response Time</span>
+  </div>
+  <div class="stat-item reveal">
+    <span class="big" data-target="480">0</span>
+    <span class="label">Max Range (km)</span>
+  </div>
+</div>
+
+<!-- ── TECHNOLOGY & ARCHITECTURE ── -->
+<section id="technology">
+  <div class="carbon-overlay"></div>
+  <span class="section-label reveal">⬡ System Architecture</span>
+  <h2 class="section-title reveal"><span>Full-Stack<br>Intelligence Layer</span></h2>
+  <div class="section-divider reveal"></div>
+
+  <div class="arch-container">
+    <!-- Architecture diagram -->
+    <div class="arch-diagram reveal cyber-border" style="padding: 2rem;">
+      <div class="arch-layer">
+        <div class="arch-layer-icon">📱</div>
+        <div class="arch-layer-info">
+          <h4>Mobile Application</h4>
+          <p>React Native — User Interface Layer</p>
+        </div>
+      </div>
+      <div class="arch-connector"></div>
+      <div class="arch-layer">
+        <div class="arch-layer-icon">☁️</div>
+        <div class="arch-layer-info">
+          <h4>Cloud Platform</h4>
+          <p>Node.js + Next.js — Backend Services</p>
+        </div>
+      </div>
+      <div class="arch-connector"></div>
+      <div class="arch-layer">
+        <div class="arch-layer-icon">📡</div>
+        <div class="arch-layer-info">
+          <h4>MQTT Communication</h4>
+          <p>Real-time pub/sub messaging protocol</p>
+        </div>
+      </div>
+      <div class="arch-connector"></div>
+      <div class="arch-layer">
+        <div class="arch-layer-icon">🤖</div>
+        <div class="arch-layer-info">
+          <h4>Vehicle Intelligence</h4>
+          <p>Raspberry Pi — Edge AI Processing</p>
+        </div>
+      </div>
+      <div class="arch-connector"></div>
+      <div class="arch-layer">
+        <div class="arch-layer-icon">🔬</div>
+        <div class="arch-layer-info">
+          <h4>Sensors &amp; Actuators</h4>
+          <p>LiDAR · Camera · IMU · Motor Controllers</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tech stack -->
+    <div class="tech-stack reveal">
+      <h3>FRONTEND</h3>
+      <div class="tech-pills">
+        <span class="tech-pill">React Native</span>
+        <span class="tech-pill">Next.js</span>
+        <span class="tech-pill">TypeScript</span>
+        <span class="tech-pill">Tailwind CSS</span>
+      </div>
+
+      <h3>BACKEND</h3>
+      <div class="tech-pills">
+        <span class="tech-pill">Node.js</span>
+        <span class="tech-pill">Express</span>
+        <span class="tech-pill">MongoDB</span>
+        <span class="tech-pill">MQTT</span>
+        <span class="tech-pill">WebSockets</span>
+      </div>
+
+      <h3>AI / ML</h3>
+      <div class="tech-pills">
+        <span class="tech-pill">Computer Vision</span>
+        <span class="tech-pill">Machine Learning</span>
+        <span class="tech-pill">Deep Learning</span>
+        <span class="tech-pill">OpenCV</span>
+        <span class="tech-pill">TensorFlow</span>
+        <span class="tech-pill">PyTorch</span>
+      </div>
+
+      <h3>HARDWARE</h3>
+      <div class="tech-pills">
+        <span class="tech-pill">Raspberry Pi</span>
+        <span class="tech-pill">LiDAR Sensor</span>
+        <span class="tech-pill">Stereo Camera</span>
+        <span class="tech-pill">IMU</span>
+        <span class="tech-pill">GPS Module</span>
+      </div>
+
+      <h3>INFRASTRUCTURE</h3>
+      <div class="tech-pills">
+        <span class="tech-pill">Docker</span>
+        <span class="tech-pill">Kubernetes</span>
+        <span class="tech-pill">AWS IoT</span>
+        <span class="tech-pill">Redis</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── DASHBOARD SECTION ── -->
+<section id="dashboard">
+  <div class="carbon-overlay"></div>
+  <span class="section-label reveal">⬡ Control Center</span>
+  <h2 class="section-title reveal"><span>Fleet Intelligence<br>Dashboard</span></h2>
+  <div class="section-divider reveal"></div>
+  <p class="reveal" style="color: var(--gray); max-width: 600px; font-size: 0.9rem; line-height: 1.8; margin-bottom: 1rem;">
+    A unified command center for monitoring vehicle fleets, analyzing safety data, managing alerts, and tracking real-time locations across your entire autonomous ecosystem.
+  </p>
+
+  <div class="dashboard-mockup reveal cyber-border">
+    <!-- Top bar -->
+    <div class="dashboard-topbar">
+      <div class="dash-dot red"></div>
+      <div class="dash-dot yellow"></div>
+      <div class="dash-dot green"></div>
+      <span class="dash-title">S.A.V.E.S — Fleet Command Center v2.1</span>
+    </div>
+
+    <!-- Body -->
+    <div class="dashboard-body">
+      <!-- Sidebar -->
+      <div class="dash-sidebar">
+        <div class="dash-nav-item active">📊 Overview</div>
+        <div class="dash-nav-item">🚗 Fleet Status</div>
+        <div class="dash-nav-item">📍 Live Map</div>
+        <div class="dash-nav-item">⚠️ Alerts</div>
+        <div class="dash-nav-item">🛡️ Safety</div>
+        <div class="dash-nav-item">📋 Reports</div>
+        <div class="dash-nav-item">⚙️ Settings</div>
+      </div>
+
+      <!-- Main area -->
+      <div class="dash-main">
+        <!-- Stats row -->
+        <div class="dash-stats">
+          <div class="dash-stat">
+            <span class="num">24</span>
+            <span class="lbl">Active Vehicles</span>
+          </div>
+          <div class="dash-stat">
+            <span class="num">3</span>
+            <span class="lbl">Alerts Today</span>
+          </div>
+          <div class="dash-stat">
+            <span class="num">99.2%</span>
+            <span class="lbl">Fleet Uptime</span>
+          </div>
+        </div>
+
+        <!-- Map area -->
+        <div class="dash-map">
+          <span class="dash-map-label">⬡ Live Vehicle Locations</span>
+          <!-- Grid lines -->
+          <div class="map-grid-line" style="top:25%;left:0;right:0;height:1px;"></div>
+          <div class="map-grid-line" style="top:50%;left:0;right:0;height:1px;"></div>
+          <div class="map-grid-line" style="top:75%;left:0;right:0;height:1px;"></div>
+          <div class="map-grid-line" style="left:20%;top:0;bottom:0;width:1px;"></div>
+          <div class="map-grid-line" style="left:40%;top:0;bottom:0;width:1px;"></div>
+          <div class="map-grid-line" style="left:60%;top:0;bottom:0;width:1px;"></div>
+          <div class="map-grid-line" style="left:80%;top:0;bottom:0;width:1px;"></div>
+          <!-- Vehicle dots -->
+          <div class="map-dot" style="top:30%;left:20%;animation-delay:0s;"></div>
+          <div class="map-dot" style="top:55%;left:38%;animation-delay:0.4s;"></div>
+          <div class="map-dot" style="top:20%;left:58%;animation-delay:0.8s;"></div>
+          <div class="map-dot" style="top:65%;left:70%;animation-delay:1.2s;"></div>
+          <div class="map-dot" style="top:40%;left:82%;animation-delay:0.6s;background:var(--cyan);"></div>
+        </div>
+
+        <!-- Analytics bars -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div style="background:rgba(0,212,255,0.04);border:1px solid rgba(0,212,255,0.12);padding:1rem;">
+            <div style="font-family:'Rajdhani';font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--gray);margin-bottom:0.8rem;">Safety Score</div>
+            <div style="background:rgba(0,212,255,0.1);height:6px;border-radius:3px;overflow:hidden;">
+              <div style="background:linear-gradient(90deg,var(--blue),var(--cyan));width:94%;height:100%;animation:barGrow 2s ease forwards;"></div>
+            </div>
+            <div style="font-family:'Orbitron';font-size:0.9rem;color:var(--cyan);margin-top:6px;">94%</div>
+          </div>
+          <div style="background:rgba(0,212,255,0.04);border:1px solid rgba(0,212,255,0.12);padding:1rem;">
+            <div style="font-family:'Rajdhani';font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--gray);margin-bottom:0.8rem;">Avg Battery</div>
+            <div style="background:rgba(0,212,255,0.1);height:6px;border-radius:3px;overflow:hidden;">
+              <div style="background:linear-gradient(90deg,#00ff88,var(--cyan));width:78%;height:100%;animation:barGrow 2s ease 0.3s forwards;opacity:0;"></div>
+            </div>
+            <div style="font-family:'Orbitron';font-size:0.9rem;color:#00ff88;margin-top:6px;">78%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right alerts -->
+      <div class="dash-right">
+        <div style="font-family:'Rajdhani';font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--blue);margin-bottom:0.5rem;">⬡ Live Alerts</div>
+        <div class="alert-item blue">
+          System Online
+          <span class="alert-time">14:32:01</span>
+        </div>
+        <div class="alert-item green">
+          VH-004 Arrived
+          <span class="alert-time">14:30:55</span>
+        </div>
+        <div class="alert-item orange">
+          VH-011 Low Battery
+          <span class="alert-time">14:28:10</span>
+        </div>
+        <div class="alert-item red">
+          VH-007 Obstacle
+          <span class="alert-time">14:25:42</span>
+        </div>
+        <div class="alert-item blue">
+          Route Optimized
+          <span class="alert-time">14:22:30</span>
+        </div>
+        <div class="alert-item green">
+          Auth Verified
+          <span class="alert-time">14:20:11</span>
+        </div>
+        <div style="margin-top:auto;padding-top:1rem;">
+          <div style="font-family:'Rajdhani';font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--gray);margin-bottom:0.5rem;">Damage Reports</div>
+          <div style="font-family:'Orbitron';font-size:1.2rem;color:#00ff88;text-shadow:0 0 10px rgba(0,255,136,0.4);">0 Active</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MOBILE APP ── -->
+<section id="mobile-app" style="background:var(--bg2);">
+  <div class="carbon-overlay"></div>
+  <span class="section-label reveal">⬡ Mobile Command</span>
+  <h2 class="section-title reveal"><span>Vehicle Control<br>In Your Palm</span></h2>
+  <div class="section-divider reveal"></div>
+
+  <div class="mobile-grid">
+    <div class="mobile-features">
+      <div class="mobile-feature-item reveal">
+        <div class="icon">🚗</div>
+        <div>
+          <h4>Vehicle Booking</h4>
+          <p>Reserve and schedule autonomous rides with intelligent route planning and ETA predictions.</p>
+        </div>
+      </div>
+      <div class="mobile-feature-item reveal">
+        <div class="icon">🔐</div>
+        <div>
+          <h4>Face Authentication</h4>
+          <p>3D facial recognition unlocks your vehicle in under 0.5 seconds with 99.9% accuracy.</p>
+        </div>
+      </div>
+      <div class="mobile-feature-item reveal">
+        <div class="icon">🔓</div>
+        <div>
+          <h4>Remote Unlock</h4>
+          <p>Securely lock, unlock, and authorize guest access from anywhere in the world.</p>
+        </div>
+      </div>
+      <div class="mobile-feature-item reveal">
+        <div class="icon">🗺️</div>
+        <div>
+          <h4>GPS Tracking</h4>
+          <p>Real-time vehicle location on high-resolution maps with geofencing zone alerts.</p>
+        </div>
+      </div>
+      <div class="mobile-feature-item reveal">
+        <div class="icon">📡</div>
+        <div>
+          <h4>Vehicle Monitoring</h4>
+          <p>Live telemetry: speed, battery, health diagnostics, and cabin environment data.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phone mockup -->
+    <div class="phone-mockup reveal">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="phone-header">S.A.V.E.S APP v3.2</div>
+
+          <div class="phone-stat-row">
+            <div class="phone-stat">
+              <span class="pval">97%</span>
+              <span class="plbl">Battery</span>
+            </div>
+            <div class="phone-stat">
+              <span class="pval">0 km/h</span>
+              <span class="plbl">Speed</span>
+            </div>
+          </div>
+
+          <div class="phone-stat-row">
+            <div class="phone-stat">
+              <span class="pval">🟢</span>
+              <span class="plbl">Online</span>
+            </div>
+            <div class="phone-stat">
+              <span class="pval">🔒</span>
+              <span class="plbl">Locked</span>
+            </div>
+          </div>
+
+          <div class="phone-map-mini">
+            <div class="phone-map-dot"></div>
+            <!-- mini grid -->
+            <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(0,212,255,0.07)1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.07)1px,transparent 1px);background-size:15px 15px;"></div>
+          </div>
+
+          <div class="phone-stat-row">
+            <div class="phone-stat">
+              <span class="pval">AUTO</span>
+              <span class="plbl">Drive Mode</span>
+            </div>
+            <div class="phone-stat">
+              <span class="pval">99.8%</span>
+              <span class="plbl">AI Score</span>
+            </div>
+          </div>
+
+          <div class="phone-btn-row" style="margin-top:5px;">
+            <div class="phone-btn">🔓 Unlock</div>
+            <div class="phone-btn">📍 Track</div>
+          </div>
+          <div class="phone-btn-row" style="margin-top:4px;">
+            <div class="phone-btn">🚗 Summon</div>
+            <div class="phone-btn">🛡️ Safety</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer id="contact">
+  <div class="footer-grid">
+    <div class="footer-brand reveal">
+      <span class="logo">S.A.V.E.S</span>
+      <span class="tagline">Smart Autonomous Vehicle Ecosystem &amp; Safety</span>
+      <p>Pioneering the next generation of autonomous mobility through artificial intelligence, sensor fusion, and real-time safety systems that protect every journey.</p>
+
+      <div class="contact-line" style="margin-top:1.5rem;">
+        <span class="icon">📞</span>
+        <span>+216 96 482 328</span>
+      </div>
+
+      <!-- QR Code -->
+      <div style="margin-top:1.8rem;">
+        <div style="font-family:'Rajdhani',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--blue);margin-bottom:0.8rem;">⬡ Scan to Connect</div>
+        <div style="
+          display:inline-block;
+          padding:10px;
+          background:rgba(0,212,255,0.05);
+          border:1px solid rgba(0,212,255,0.25);
+          box-shadow:0 0 20px rgba(0,212,255,0.12),inset 0 0 15px rgba(0,212,255,0.03);
+          position:relative;
+        ">
+          <!-- Corner accents -->
+          <span style="position:absolute;top:0;left:0;width:14px;height:14px;border-top:2px solid var(--blue);border-left:2px solid var(--blue);"></span>
+          <span style="position:absolute;top:0;right:0;width:14px;height:14px;border-top:2px solid var(--blue);border-right:2px solid var(--blue);"></span>
+          <span style="position:absolute;bottom:0;left:0;width:14px;height:14px;border-bottom:2px solid var(--blue);border-left:2px solid var(--blue);"></span>
+          <span style="position:absolute;bottom:0;right:0;width:14px;height:14px;border-bottom:2px solid var(--blue);border-right:2px solid var(--blue);"></span>
+          <img src="qrcode.png" alt="S.A.V.E.S QR Code"
+            style="display:block;width:120px;height:120px;object-fit:contain;filter:invert(1) sepia(1) saturate(3) hue-rotate(180deg);opacity:0.9;">
+        </div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:0.6rem;letter-spacing:2px;text-transform:uppercase;color:#2d3748;margin-top:0.5rem;">S.A.V.E.S Platform</div>
+      </div>
+    </div>
+
+    <div class="footer-col reveal">
+      <h4>Navigation</h4>
+      <ul>
+        <li><a href="#hero">Home</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#technology">Technology</a></li>
+        <li><a href="#technology">Architecture</a></li>
+        <li><a href="#mobile-app">Mobile App</a></li>
+        <li><a href="#dashboard">Dashboard</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col reveal">
+      <h4>Technology</h4>
+      <ul>
+        <li><a href="#">Autonomous AI</a></li>
+        <li><a href="#">LiDAR Systems</a></li>
+        <li><a href="#">Computer Vision</a></li>
+        <li><a href="#">Fleet API</a></li>
+        <li><a href="#">Mobile SDK</a></li>
+        <li><a href="#">Documentation</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© 2025 <span>S.A.V.E.S</span> — Smart Autonomous Vehicle Ecosystem &amp; Safety</p>
+    <p>Built with <span>Intelligence</span></p>
+  </div>
+</footer>
+
+<!-- ── SCRIPTS ── -->
+<script>
+// ── CANVAS ANIMATED BACKGROUND ──
+const canvas = document.getElementById('canvas-bg');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// Particles
+const particles = [];
+for (let i = 0; i < 80; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: (Math.random() - 0.5) * 0.4,
+    r: Math.random() * 1.5 + 0.5,
+    alpha: Math.random() * 0.5 + 0.2
+  });
+}
+
+// Nodes for network
+const nodes = [];
+for (let i = 0; i < 40; i++) {
+  nodes.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+  });
+}
+
+// Circuit lines (static)
+const circuits = [];
+for (let i = 0; i < 12; i++) {
+  const x = Math.random() * window.innerWidth;
+  const y = Math.random() * window.innerHeight;
+  const segs = [];
+  let cx = x, cy = y;
+  for (let j = 0; j < 6; j++) {
+    const dir = Math.floor(Math.random() * 4);
+    const len = 40 + Math.random() * 80;
+    let nx = cx, ny = cy;
+    if (dir === 0) nx += len;
+    else if (dir === 1) nx -= len;
+    else if (dir === 2) ny += len;
+    else ny -= len;
+    segs.push({ x1: cx, y1: cy, x2: nx, y2: ny });
+    cx = nx; cy = ny;
+  }
+  circuits.push(segs);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Circuit board lines
+  circuits.forEach(segs => {
+    segs.forEach(s => {
+      ctx.beginPath();
+      ctx.moveTo(s.x1, s.y1);
+      ctx.lineTo(s.x2, s.y2);
+      ctx.strokeStyle = 'rgba(0,212,255,0.04)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(s.x1, s.y1, 2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,212,255,0.08)';
+      ctx.fill();
+    });
+  });
+
+  // Network connections
+  nodes.forEach((n, i) => {
+    n.x += n.vx;
+    n.y += n.vy;
+    if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+    if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+
+    nodes.forEach((m, j) => {
+      if (j <= i) return;
+      const dx = m.x - n.x, dy = m.y - n.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 180) {
+        ctx.beginPath();
+        ctx.moveTo(n.x, n.y);
+        ctx.lineTo(m.x, m.y);
+        ctx.strokeStyle = `rgba(0,212,255,${0.06 * (1 - dist/180)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    });
+
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, 1.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0,212,255,0.2)';
+    ctx.fill();
+  });
+
+  // Particles
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0,212,255,${p.alpha})`;
+    ctx.fill();
+  });
+
+  requestAnimationFrame(draw);
+}
+draw();
+
+// ── SCROLL REVEAL ──
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(r => observer.observe(r));
+
+// ── COUNTER ANIMATION ──
+function animateCounter(el) {
+  const target = parseFloat(el.getAttribute('data-target'));
+  const duration = 2000;
+  const start = performance.now();
+  function step(now) {
+    const p = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    const val = target * ease;
+    el.textContent = target % 1 !== 0 ? val.toFixed(1) : Math.round(val);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+const counterObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      animateCounter(e.target);
+      counterObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.big[data-target]').forEach(el => counterObs.observe(el));
+
+// ── BAR GROW ANIMATION ──
+const styleTag = document.createElement('style');
+styleTag.textContent = `
+  @keyframes barGrow {
+    from { opacity: 1; transform: scaleX(0); transform-origin: left; }
+    to { opacity: 1; transform: scaleX(1); }
+  }
+`;
+document.head.appendChild(styleTag);
+
+// Nav active on scroll
+const sections = document.querySelectorAll('section[id]');
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  sections.forEach(sec => {
+    if (scrollY >= sec.offsetTop - 100 && scrollY < sec.offsetTop + sec.offsetHeight) {
+      document.querySelectorAll('.nav-links a').forEach(a => {
+        a.style.color = '';
+      });
+    }
+  });
+});
+</script>
+</body>
+</html>
